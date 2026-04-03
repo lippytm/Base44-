@@ -1,0 +1,133 @@
+{
+  "_comment": "Shared Web3 configuration for the lippytm ecosystem. Referenced by integration-hub.yml and individual repository workflows.",
+  "version": "1.0.0",
+  "ecosystem": "lippytm",
+
+  "networks": {
+    "ethereum": {
+      "mainnet": {
+        "chainId": 1,
+        "rpcUrl": "https://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}",
+        "explorerUrl": "https://etherscan.io",
+        "currency": "ETH"
+      },
+      "sepolia": {
+        "chainId": 11155111,
+        "rpcUrl": "https://eth-sepolia.g.alchemy.com/v2/${ALCHEMY_API_KEY}",
+        "explorerUrl": "https://sepolia.etherscan.io",
+        "currency": "ETH"
+      }
+    },
+    "polygon": {
+      "mainnet": {
+        "chainId": 137,
+        "rpcUrl": "https://polygon-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}",
+        "explorerUrl": "https://polygonscan.com",
+        "currency": "MATIC"
+      },
+      "amoy": {
+        "chainId": 80002,
+        "rpcUrl": "https://polygon-amoy.g.alchemy.com/v2/${ALCHEMY_API_KEY}",
+        "explorerUrl": "https://amoy.polygonscan.com",
+        "currency": "MATIC"
+      }
+    },
+    "solana": {
+      "mainnet": {
+        "rpcUrl": "https://api.mainnet-beta.solana.com",
+        "explorerUrl": "https://explorer.solana.com",
+        "currency": "SOL"
+      },
+      "devnet": {
+        "rpcUrl": "https://api.devnet.solana.com",
+        "explorerUrl": "https://explorer.solana.com/?cluster=devnet",
+        "currency": "SOL"
+      }
+    }
+  },
+
+  "storage": {
+    "ipfs": {
+      "gateway": "https://gateway.pinata.cloud/ipfs/",
+      "pinataApiUrl": "https://api.pinata.cloud",
+      "apiKeyEnvVar": "PINATA_API_KEY",
+      "apiSecretEnvVar": "PINATA_API_SECRET"
+    }
+  },
+
+  "smartContracts": {
+    "standards": ["ERC-20", "ERC-721", "ERC-1155"],
+    "royaltiesStandard": "EIP-2981",
+    "defaultRoyaltyBps": 750,
+    "compiler": "solidity",
+    "compilerVersion": "^0.8.24",
+    "framework": "hardhat"
+  },
+
+  "ai": {
+    "providers": [
+      {
+        "name": "OpenAI",
+        "apiKeyEnvVar": "OPENAI_API_KEY",
+        "models": ["gpt-4o", "gpt-4-turbo", "gpt-3.5-turbo"],
+        "useCases": ["chatbots", "code-generation", "content"]
+      },
+      {
+        "name": "Grok",
+        "apiKeyEnvVar": "GROK_API_KEY",
+        "models": ["grok-2"],
+        "useCases": ["real-time-data", "twitter-integration"]
+      }
+    ],
+    "platforms": [
+      { "name": "Replit",     "url": "https://replit.com/@lippytm" },
+      { "name": "ManyChat",   "url": "https://manychat.com" },
+      { "name": "BotBuilders","url": "https://botbuilders.com" },
+      { "name": "Factory.ai", "url": "https://factory.ai" }
+    ]
+  },
+
+  "monetization": {
+    "githubSponsors": "https://github.com/sponsors/lippytm",
+    "nftMarketplaces": ["OpenSea", "Blur", "Magic Eden"],
+    "affiliatePrograms": ["BotBuilders", "ManyChat"],
+    "adNetworks": [],
+    "subscriptionTiers": [
+      { "name": "Free",    "price": 0,   "features": ["public-repos", "basic-bots"] },
+      { "name": "Pro",     "price": 9,   "features": ["all-bots", "api-access", "priority-support"] },
+      { "name": "Enterprise", "price": 49, "features": ["white-label", "custom-ai", "dedicated-support"] }
+    ]
+  },
+
+  "features": [
+    "cross-repo-dispatch",
+    "web3-wallet-auth",
+    "nft-gating",
+    "ai-chatbots",
+    "ipfs-storage",
+    "github-sponsors"
+  ],
+
+  "repositories": [
+    "lippytm/Base44-",
+    "lippytm/Web3AI",
+    "lippytm/AllBots.com",
+    "lippytm/Chatlippytm.ai.Bots",
+    "lippytm/lippytm-lippytm.ai-tower-control-ai",
+    "lippytm/Clawlippytm.Bots",
+    "lippytm/Clawlippytm.ai.Bots",
+    "lippytm/Factory.ai",
+    "lippytm/AI-Time-Machines",
+    "lippytm/Time-Machines-Builders-",
+    "lippytm/lippytm.ai",
+    "lippytm/Transparency-Logic-Time-Machine-Bots-",
+    "lippytm/AI-Full-Stack-AI-DevOps-Synthetic-Intelligence-Engines-AgentsBots-Web3-Websites-",
+    "lippytm/The-Encyclopedia-of-Everything-Applied-ChatAIBots",
+    "lippytm/Evolutionary-Evolutions-Social-Multimedia-Networks-Agency-",
+    "lippytm/AllBots.com.ai",
+    "lippytm/OpenClaw-lippytm.AI-",
+    "lippytm/AI-Autonomous-Systems-for-all-of-my-lippytm.ai-Repositories-Research-and-Development-integration-",
+    "lippytm/AI-Intergalactic-Zoological-Social-Multimedia-Agency-Networks-",
+    "lippytm/gatsby-starter-blog"
+  ]
+}

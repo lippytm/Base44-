@@ -1,0 +1,9 @@
+# GitHub Sponsors and other funding channels for the lippytm ecosystem.
+# This file enables the "Sponsor" button on the repository.
+
+github: lippytm
+
+# Custom funding links — add revenue streams here as the ecosystem grows.
+custom:
+  - https://allbots.com
+  - https://www.buymeacoffee.com/lippytm

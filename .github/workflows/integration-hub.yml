@@ -1,0 +1,130 @@
+name: Integration Hub
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Triggered by:
+#   • repository_dispatch  – any linked repo sends a "hub-sync" event
+#   • push to main         – whenever this hub itself is updated
+#   • schedule             – daily health-check and cross-repo status roll-up
+#   • workflow_dispatch    – manual trigger from the Actions UI
+# ──────────────────────────────────────────────────────────────────────────────
+on:
+  repository_dispatch:
+    types: [hub-sync]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * *"   # 06:00 UTC every day
+  workflow_dispatch:
+    inputs:
+      target_repo:
+        description: "Optional: restrict sync to a specific repository (owner/repo)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  # ────────────────────────────────────────────────────────────────────────────
+  # 1. Log the incoming event and identify the source repository
+  # ────────────────────────────────────────────────────────────────────────────
+  log-event:
+    name: Log Incoming Event
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print event metadata
+        run: |
+          echo "Event name    : ${{ github.event_name }}"
+          echo "Source repo   : ${{ github.event.client_payload.source_repo || github.repository }}"
+          echo "Ref           : ${{ github.event.client_payload.ref || github.ref }}"
+          echo "Actor         : ${{ github.actor }}"
+          echo "Run ID        : ${{ github.run_id }}"
+          echo "Triggered at  : $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # 2. Validate the Web3 configuration is well-formed JSON
+  # ────────────────────────────────────────────────────────────────────────────
+  validate-web3-config:
+    name: Validate Web3 Config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate integration/web3-config.json
+        run: |
+          python3 -c "
+          import json, sys
+          with open('integration/web3-config.json') as f:
+              config = json.load(f)
+          print('Web3 config is valid JSON.')
+          print('Networks configured:', list(config.get('networks', {}).keys()))
+          print('Features enabled:',   config.get('features', []))
+          print('Repositories listed:', len(config.get('repositories', [])))
+          "
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # 3. Cross-repository status roll-up
+  #    Reads the repository list from integration/web3-config.json (single
+  #    source of truth) so every repo in the ecosystem is covered.
+  # ────────────────────────────────────────────────────────────────────────────
+  ecosystem-health:
+    name: Ecosystem Health Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check each repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "──────────────────────────────────────────"
+          echo "Repository Ecosystem Health Roll-up"
+          echo "──────────────────────────────────────────"
+          python3 - << 'PYEOF'
+          import json, subprocess, sys
+          with open('integration/web3-config.json') as f:
+              repos = json.load(f).get('repositories', [])
+          import os, urllib.request
+          token = os.environ['GH_TOKEN']
+          ok = True
+          for repo in repos:
+              req = urllib.request.Request(
+                  f'https://api.github.com/repos/{repo}',
+                  headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'}
+              )
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      status = r.status
+              except Exception as e:
+                  status = getattr(getattr(e, 'code', None), '__class__', type(e)).__name__
+              icon = '✅' if status == 200 else '⚠️'
+              if status != 200:
+                  ok = False
+              print(f'{icon}  {repo}  (HTTP {status})')
+          print('──────────────────────────────────────────')
+          sys.exit(0 if ok else 1)
+          PYEOF
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # 4. Summary — post a job summary with integration status
+  # ────────────────────────────────────────────────────────────────────────────
+  summary:
+    name: Write Job Summary
+    runs-on: ubuntu-latest
+    needs: [log-event, validate-web3-config, ecosystem-health]
+    if: always()
+    steps:
+      - name: Write summary
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" << 'EOF'
+          ## 🔗 Base44- Integration Hub Run
+
+          | Step | Status |
+          |---|---|
+          | Log Event | ${{ needs.log-event.result }} |
+          | Validate Web3 Config | ${{ needs.validate-web3-config.result }} |
+          | Ecosystem Health | ${{ needs.ecosystem-health.result }} |
+
+          **Triggered by:** `${{ github.event_name }}`
+          **Run:** [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+          EOF
